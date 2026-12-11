@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BugFlow - Sprint Board</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body { background-color: #f4f6f9; font-family: system-ui, -apple-system, sans-serif; }
+    .sidebar { width: 245px; height: 100vh; background-color: #0f172a; position: fixed; top: 0; left: 0; color: #fff; padding-top: 20px; z-index: 100; overflow-y: auto; }
+    .sidebar .brand { font-size: 1.25rem; font-weight: bold; padding: 0 20px 20px 20px; display: flex; align-items: center; gap: 10px; }
+    .sidebar .nav-link { color: #94a3b8; padding: 10px 20px; display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 0.94rem; }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background-color: #1e293b; border-left: 4px solid #3b82f6; }
+    .main-content { margin-left: 245px; padding: 26px; }
+    .board-col { background-color: #eef2f6; border-radius: 10px; padding: 14px; min-height: 430px; }
+    .issue-card { background: #fff; border-radius: 8px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 12px; border-left: 4px solid #64748b; }
+    .issue-card.todo { border-left-color: #f59e0b; }
+    .issue-card.inprogress { border-left-color: #3b82f6; }
+    .issue-card.resolved { border-left-color: #10b981; }
+    @media (max-width: 768px) {
+      .sidebar { position: static; width: 100%; height: auto; }
+      .main-content { margin-left: 0; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="brand"><i class="bi bi-bug-fill text-danger"></i> BugFlow</div>
+    <ul class="nav flex-column">
+      <li class="nav-item"><a href="/" class="nav-link"><i class="bi bi-grid-fill"></i> Dashboard</a></li>
+      <li class="nav-item"><a href="/issues" class="nav-link"><i class="bi bi-exclamation-circle-fill"></i> Issues</a></li>
+      <li class="nav-item"><a href="/sprints" class="nav-link active"><i class="bi bi-kanban-fill"></i> Sprints</a></li>
+      <li class="nav-item"><a href="/backlog" class="nav-link"><i class="bi bi-stack"></i> Backlog</a></li>
+      <li class="nav-item"><a href="/team" class="nav-link"><i class="bi bi-people-fill"></i> Team</a></li>
+      <li class="nav-item"><a href="/github" class="nav-link"><i class="bi bi-github"></i> GitHub</a></li>
+      <li class="nav-item"><a href="/cicd" class="nav-link"><i class="bi bi-infinity"></i> CI/CD</a></li>
+      <li class="nav-item"><a href="/analytics" class="nav-link"><i class="bi bi-bar-chart-fill"></i> Analytics</a></li>
+      <li class="nav-item"><a href="/documentation" class="nav-link"><i class="bi bi-journal-text"></i> Documentation</a></li>
+      <li class="nav-item"><a href="/usability" class="nav-link"><i class="bi bi-ui-checks"></i> Usability Testing</a></li>
+      <li class="nav-item"><a href="/security" class="nav-link"><i class="bi bi-shield-lock-fill"></i> Security</a></li>
+      <li class="nav-item"><a href="/settings" class="nav-link"><i class="bi bi-gear-fill"></i> Settings</a></li>
+      <li class="nav-item mt-2"><a href="/logout" class="nav-link text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded shadow-sm flex-wrap gap-2">
+      <div>
+        <h4 class="mb-0 text-dark fw-bold"><i class="bi bi-kanban-fill text-primary"></i> Sprint Board — Sprint 4</h4>
+        <small class="text-muted">Track sprint issues across To Do, In Progress, and Resolved states</small>
+      </div>
+      <div>
+        <span class="fw-semibold text-secondary">Welcome, {{ user }}</span>
+        <span class="badge bg-primary ms-2">{{ current_role }}</span>
+      </div>
+    </div>
+
+    <!-- Quick Add Issue to Sprint -->
+    <div class="card border-0 shadow-sm p-3 bg-white mb-4">
+      <form id="sprintIssueForm" class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold mb-1">Issue Title *</label>
+          <input type="text" id="spTitle" class="form-control form-control-sm" placeholder="e.g., Fix sprint filter dropdown" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold mb-1">Priority</label>
+          <select id="spPriority" class="form-select form-select-sm">
+            <option value="P0">P0</option>
+            <option value="P1" selected>P1</option>
+            <option value="P2">P2</option>
+            <option value="P3">P3</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold mb-1">Module</label>
+          <select id="spModule" class="form-select form-select-sm">
+            <option value="Sprints" selected>Sprints</option>
+            <option value="Issues">Issues</option>
+            <option value="Dashboard">Dashboard</option>
+            <option value="Login">Login</option>
+            <option value="Security">Security</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold mb-1">Status</label>
+          <select id="spStatus" class="form-select form-select-sm">
+            <option value="To Do" selected>To Do</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">
+            <i class="bi bi-plus-lg"></i> Add to Sprint
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Kanban Board: To Do | In Progress | Resolved -->
+    <div class="row g-3">
+      <!-- TO DO -->
+      <div class="col-md-4">
+        <div class="board-col">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold text-dark"><i class="bi bi-circle text-warning me-1"></i> To Do</span>
+            <span class="badge bg-warning text-dark" id="count-todo">0</span>
+          </div>
+          <div id="col-todo"></div>
+        </div>
+      </div>
+
+      <!-- IN PROGRESS -->
+      <div class="col-md-4">
+        <div class="board-col">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold text-dark"><i class="bi bi-arrow-repeat text-primary me-1"></i> In Progress</span>
+            <span class="badge bg-primary" id="count-inprogress">0</span>
+          </div>
+          <div id="col-inprogress"></div>
+        </div>
+      </div>
+
+      <!-- RESOLVED -->
+      <div class="col-md-4">
+        <div class="board-col">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold text-dark"><i class="bi bi-check-circle-fill text-success me-1"></i> Resolved</span>
+            <span class="badge bg-success" id="count-resolved">0</span>
+          </div>
+          <div id="col-resolved"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let sprintIssues = [
+      { id: "BUG-101", title: "Sprint progress bar calculation mismatch", priority: "P1", module: "Sprints", status: "To Do" },
+      { id: "BUG-102", title: "Role-based access redirect for Tester login", priority: "P1", module: "Login", status: "To Do" },
+      { id: "BUG-103", title: "Sidebar active state on sub-routes", priority: "P2", module: "Dashboard", status: "In Progress" },
+      { id: "BUG-104", title: "SQLite query latency check on issue load", priority: "P0", module: "Issues", status: "In Progress" },
+      { id: "BUG-105", title: "Input sanitization check for script tags", priority: "P0", module: "Security", status: "Resolved" },
+      { id: "BUG-106", title: "Initial dashboard summary card layout", priority: "P2", module: "Dashboard", status: "Resolved" }
+    ];
+
+    function renderBoard() {
+      const todoCol = document.getElementById("col-todo");
+      const progCol = document.getElementById("col-inprogress");
+      const resCol  = document.getElementById("col-resolved");
+
+      todoCol.innerHTML = "";
+      progCol.innerHTML = "";
+      resCol.innerHTML  = "";
+
+      let cTodo = 0, cProg = 0, cRes = 0;
+
+      sprintIssues.forEach((item, idx) => {
+        const card = document.createElement("div");
+        const statusClass = item.status === "To Do" ? "todo" : (item.status === "In Progress" ? "inprogress" : "resolved");
+        card.className = `issue-card ${statusClass}`;
+
+        const badgeColor = item.priority === "P0" ? "bg-danger" : (item.priority === "P1" ? "bg-warning text-dark" : "bg-secondary");
+
+        card.innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <small class="fw-bold text-muted">${item.id}</small>
+            <span class="badge ${badgeColor}">${item.priority}</span>
+          </div>
+          <div class="fw-semibold text-dark small mb-2">${item.title}</div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="badge bg-light text-dark border">${item.module}</span>
+            <select class="form-select form-select-sm w-auto py-0 px-2" style="font-size: 0.78rem;" onchange="changeStatus(${idx}, this.value)">
+              <option value="To Do" ${item.status === "To Do" ? "selected" : ""}>To Do</option>
+              <option value="In Progress" ${item.status === "In Progress" ? "selected" : ""}>In Progress</option>
+              <option value="Resolved" ${item.status === "Resolved" ? "selected" : ""}>Resolved</option>
+            </select>
+          </div>
+        `;
+
+        if (item.status === "To Do") {
+          todoCol.appendChild(card);
+          cTodo++;
+        } else if (item.status === "In Progress") {
+          progCol.appendChild(card);
+          cProg++;
+        } else {
+          resCol.appendChild(card);
+          cRes++;
+        }
+      });
+
+      document.getElementById("count-todo").textContent = cTodo;
+      document.getElementById("count-inprogress").textContent = cProg;
+      document.getElementById("count-resolved").textContent = cRes;
+    }
+
+    function changeStatus(index, newStatus) {
+      sprintIssues[index].status = newStatus;
+      renderBoard();
+    }
+
+    document.getElementById("sprintIssueForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const title = document.getElementById("spTitle").value.trim();
+      if (!title) return;
+
+      const nextNum = 107 + sprintIssues.length - 6;
+      sprintIssues.push({
+        id: `BUG-${nextNum}`,
+        title: title,
+        priority: document.getElementById("spPriority").value,
+        module: document.getElementById("spModule").value,
+        status: document.getElementById("spStatus").value
+      });
+
+      document.getElementById("spTitle").value = "";
+      renderBoard();
+    });
+
+    renderBoard();
+  </script>
+</body>
+</html>
