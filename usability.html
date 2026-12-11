@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BugFlow - Usability Testing</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { display: flex; min-height: 100vh; background: #f4f6f9; color: #0f172a; }
+    .sidebar { width: 230px; background: #0f172a; color: #fff; padding: 20px 14px; flex-shrink: 0; }
+    .brand { font-size: 20px; font-weight: 700; margin-bottom: 20px; padding: 0 10px; }
+    .nav a { display: block; color: #cbd5e1; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 4px; font-size: 14px; }
+    .nav a:hover, .nav a.active { background: #1e293b; color: #fff; font-weight: 600; }
+    .main { flex: 1; padding: 24px; }
+    .topbar { background: #fff; padding: 16px 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); margin-bottom: 16px; }
+    .label { font-size: 12px; color: #64748b; text-transform: uppercase; }
+    .val { font-size: 24px; font-weight: 700; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534; }
+    input, select, button { padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">BugFlow</div>
+    <nav class="nav">
+      <a href="/">Dashboard</a>
+      <a href="/issues">Issues</a>
+      <a href="/sprints">Sprints</a>
+      <a href="/backlog">Backlog</a>
+      <a href="/team">Team</a>
+      <a href="/github">GitHub</a>
+      <a href="/cicd">CI/CD</a>
+      <a href="/analytics">Analytics</a>
+      <a href="/documentation">Documentation</a>
+      <a href="/usability" class="active">Usability Testing</a>
+      <a href="/security">Security</a>
+      <a href="/settings">Settings</a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2>Usability Testing</h2>
+        <small style="color:#64748b;">Role: <strong>{{ current_role }}</strong></small>
+      </div>
+      <div>Welcome, <strong>{{ user }}</strong></div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="label">Satisfaction Score</div><div class="val">92%</div></div>
+      <div class="card"><div class="label">Avg Task Time</div><div class="val">1.8 min</div></div>
+      <div class="card"><div class="label">Task Success Rate</div><div class="val">96%</div></div>
+      <div class="card"><div class="label">UI Fixes</div><div class="val">{{ usability_issues|length if usability_issues else 4 }} Fixed</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Resolved Usability Issues</h3>
+      <table>
+        <thead><tr><th>#</th><th>Issue</th><th>Type</th><th>Status</th><th>Fixed On</th></tr></thead>
+        <tbody>
+          {% for u in usability_issues %}
+          <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.title }}</td>
+            <td>{{ u.type }}</td>
+            <td><span class="badge">{{ u.status }}</span></td>
+            <td>{{ u.fixed_on }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>User &amp; Tester Feedback</h3>
+      <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
+        <input id="fbUser" type="text" placeholder="Name" value="{{ user }}" />
+        <select id="fbRating">
+          <option value="5" selected>5 / 5</option>
+          <option value="4">4 / 5</option>
+          <option value="3">3 / 5</option>
+        </select>
+        <input id="fbComment" type="text" placeholder="Write feedback..." style="flex:1;min-width:200px;" />
+        <button type="button" onclick="addFb()">Add</button>
+      </div>
+      <table>
+        <thead><tr><th>User</th><th>Rating</th><th>Comment</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for f in user_feedback %}
+          <tr>
+            <td><strong>{{ f.user }}</strong></td>
+            <td>{{ f.rating }}/5</td>
+            <td>{{ f.comment }}</td>
+            <td>{{ f.date }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    async function addFb() {
+      const user = document.getElementById("fbUser").value;
+      const rating = document.getElementById("fbRating").value;
+      const comment = document.getElementById("fbComment").value;
+      if (!comment.trim()) return;
+      const res = await fetch("/api/usability-feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user, rating, comment })
+      });
+      const data = await res.json();
+      if (data.status === "ok") location.reload();
+    }
+  </script>
+</body>
+</html>
