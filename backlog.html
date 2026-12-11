@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BugFlow - Backlog</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; font-family: system-ui, -apple-system, sans-serif; }
+        .sidebar { width: 260px; height: 100vh; background-color: #0f172a; position: fixed; top: 0; left: 0; color: #fff; padding-top: 20px; z-index: 100; }
+        .sidebar .brand { font-size: 1.25rem; font-weight: bold; padding: 0 20px 20px 20px; display: flex; align-items: center; gap: 10px; }
+        .sidebar .nav-link { color: #94a3b8; padding: 12px 20px; display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background-color: #1e293b; border-left: 4px solid #3b82f6; }
+        .main-content { margin-left: 260px; padding: 30px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand"><i class="bi bi-bug-fill text-danger"></i> BugFlow</div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/" class="nav-link"><i class="bi bi-grid-fill"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="/sprints" class="nav-link"><i class="bi bi-kanban-fill"></i> Sprints</a></li>
+            <li class="nav-item"><a href="/backlog" class="nav-link active"><i class="bi bi-stack"></i> Backlog</a></li>
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="bi bi-bar-chart-fill"></i> Reports</a></li>
+            <li class="nav-item"><a href="/team" class="nav-link"><i class="bi bi-people-fill"></i> Team</a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="bi bi-gear-fill"></i> Settings</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded shadow-sm">
+            <h4 class="mb-0 text-dark fw-bold">Product Backlog</h4>
+            <div><span class="fw-semibold text-secondary">Welcome, {{ user }}</span> | <a href="/logout" class="text-danger fw-bold ms-2">Logout</a></div>
+        </div>
+        <div class="card shadow-sm border-0 p-4 bg-white">
+            <h5 class="text-primary fw-bold mb-3">Unassigned Backlog Issues</h5>
+            {% for issue in backlog_issues %}
+                <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center bg-light">
+                    <div>
+                        <span class="badge bg-secondary">{{ issue.id }}</span>
+                        <strong class="text-dark ms-2">{{ issue.title }}</strong>
+                        <p class="text-muted small mb-0 mt-1">{{ issue.description }}</p>
+                    </div>
+                    <div>
+                        <span class="badge bg-info text-dark me-2">{{ issue.severity }}</span>
+                        <span class="badge bg-warning text-dark">{{ issue.priority }}</span>
+                    </div>
+                </div>
+            {% else %}
+                <p class="text-muted">No backlog issues found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
