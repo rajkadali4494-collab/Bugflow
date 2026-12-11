@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BugFlow - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; font-family: system-ui, -apple-system, sans-serif; }
+        .sidebar { width: 260px; height: 100vh; background-color: #0f172a; position: fixed; top: 0; left: 0; color: #fff; padding-top: 20px; z-index: 100; overflow-y: auto; }
+        .sidebar .brand { font-size: 1.25rem; font-weight: bold; padding: 0 20px 20px 20px; display: flex; align-items: center; gap: 10px; }
+        .sidebar .nav-link { color: #94a3b8; padding: 11px 20px; display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 0.95rem; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background-color: #1e293b; border-left: 4px solid #3b82f6; }
+        .main-content { margin-left: 260px; padding: 30px; }
+        @media (max-width: 768px) {
+            .sidebar { position: static; width: 100%; height: auto; }
+            .main-content { margin-left: 0; padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">
+            <i class="bi bi-bug-fill text-danger"></i> BugFlow
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/" class="nav-link active"><i class="bi bi-grid-fill"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="/issues" class="nav-link"><i class="bi bi-exclamation-circle-fill"></i> Issues</a></li>
+            <li class="nav-item"><a href="/sprints" class="nav-link"><i class="bi bi-kanban-fill"></i> Sprints</a></li>
+            <li class="nav-item"><a href="/backlog" class="nav-link"><i class="bi bi-stack"></i> Backlog</a></li>
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="bi bi-bar-chart-fill"></i> Analytics &amp; Reports</a></li>
+            <li class="nav-item"><a href="/team" class="nav-link"><i class="bi bi-people-fill"></i> Team</a></li>
+            <li class="nav-item"><a href="/github" class="nav-link"><i class="bi bi-github"></i> GitHub</a></li>
+            <li class="nav-item"><a href="/cicd" class="nav-link"><i class="bi bi-infinity"></i> CI/CD</a></li>
+            <li class="nav-item"><a href="/performance" class="nav-link"><i class="bi bi-speedometer2"></i> Performance</a></li>
+            <li class="nav-item"><a href="/security" class="nav-link"><i class="bi bi-shield-lock-fill"></i> Security</a></li>
+            <li class="nav-item"><a href="/usability" class="nav-link"><i class="bi bi-ui-checks"></i> Usability Testing</a></li>
+            <li class="nav-item"><a href="/milestone4" class="nav-link"><i class="bi bi-award-fill"></i> M4 Final &amp; Docs</a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="bi bi-gear-fill"></i> Settings</a></li>
+            <li class="nav-item mt-2"><a href="/logout" class="nav-link text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded shadow-sm flex-wrap gap-2">
+            <div>
+                <h4 class="mb-0 text-dark fw-bold">BugFlow Dashboard</h4>
+                <small class="text-muted">Role: <span class="badge bg-primary">{{ current_role }}</span> | DB Status: <strong>{{ 'Connected' if stats and stats.connected else 'Ready' }}</strong></small>
+            </div>
+            <div>
+                <span class="fw-semibold text-secondary">Welcome, {{ user }}</span>
+                <a href="/logout" class="text-danger fw-bold ms-3 text-decoration-none">Logout</a>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3 bg-white">
+                    <small class="text-muted">Total Issues</small>
+                    <h3 class="fw-bold text-dark mb-0">{{ stats.total_issues if stats else 25 }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3 bg-white">
+                    <small class="text-muted">Open Issues</small>
+                    <h3 class="fw-bold text-danger mb-0">{{ stats.open_issues if stats else 12 }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3 bg-white">
+                    <small class="text-muted">In Progress</small>
+                    <h3 class="fw-bold text-warning mb-0">{{ stats.in_progress if stats else 8 }}</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-0 p-3 bg-white">
+                    <small class="text-muted">Resolved Issues</small>
+                    <h3 class="fw-bold text-success mb-0">{{ stats.resolved_issues if stats else 5 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Milestone 4 Quick Navigation -->
+        <div class="card shadow-sm border-0 p-4 bg-white">
+            <h5 class="text-primary fw-bold mb-3">Milestone 4 Modules &amp; Testing</h5>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/reports" class="btn btn-outline-primary"><i class="bi bi-bar-chart-fill"></i> Analytics &amp; Reports</a>
+                <a href="/performance" class="btn btn-outline-info text-dark"><i class="bi bi-speedometer2"></i> Performance</a>
+                <a href="/security" class="btn btn-outline-danger"><i class="bi bi-shield-lock-fill"></i> Security &amp; RBAC</a>
+                <a href="/usability" class="btn btn-outline-success"><i class="bi bi-ui-checks"></i> Usability Testing</a>
+                <a href="/milestone4" class="btn btn-primary"><i class="bi bi-award-fill"></i> M4 Final &amp; Docs</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
