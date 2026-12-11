@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BugFlow - CI/CD Integration</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; font-family: system-ui, -apple-system, sans-serif; }
+        .sidebar { width: 260px; height: 100vh; background-color: #0f172a; position: fixed; top: 0; left: 0; color: #fff; padding-top: 20px; z-index: 100; }
+        .sidebar .brand { font-size: 1.25rem; font-weight: bold; padding: 0 20px 20px 20px; display: flex; align-items: center; gap: 10px; }
+        .sidebar .nav-link { color: #94a3b8; padding: 12px 20px; display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background-color: #1e293b; border-left: 4px solid #3b82f6; }
+        .main-content { margin-left: 260px; padding: 30px; }
+        .stage-circle { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; font-size: 1.5rem; position: relative; }
+        .stage-badge { position: absolute; bottom: -2px; right: -2px; width: 22px; height: 22px; border-radius: 50%; background: #16a34a; color: #fff; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+        .pass-ring { width: 110px; height: 110px; border-radius: 50%; border: 8px solid #16a34a; background: #f0fdf4; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">
+            <i class="bi bi-bug-fill text-danger"></i> BugFlow
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a href="/" class="nav-link"><i class="bi bi-grid-fill"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="/issues" class="nav-link"><i class="bi bi-exclamation-circle-fill"></i> Issues</a></li>
+            <li class="nav-item"><a href="/sprints" class="nav-link"><i class="bi bi-kanban-fill"></i> Sprints</a></li>
+            <li class="nav-item"><a href="/backlog" class="nav-link"><i class="bi bi-stack"></i> Backlog</a></li>
+            <li class="nav-item"><a href="/reports" class="nav-link"><i class="bi bi-bar-chart-fill"></i> Reports</a></li>
+            <li class="nav-item"><a href="/team" class="nav-link"><i class="bi bi-people-fill"></i> Team</a></li>
+            <li class="nav-item"><a href="/github" class="nav-link"><i class="bi bi-github"></i> GitHub</a></li>
+            <li class="nav-item"><a href="/cicd" class="nav-link active"><i class="bi bi-infinity"></i> CI/CD</a></li>
+            <li class="nav-item"><a href="/settings" class="nav-link"><i class="bi bi-gear-fill"></i> Settings</a></li>
+            <li class="nav-item mt-2"><a href="/logout" class="nav-link text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded shadow-sm">
+            <div class="d-flex align-items-center gap-3">
+                <span class="fs-4 text-primary fw-bold"><i class="bi bi-infinity"></i></span>
+                <div>
+                    <h4 class="mb-0 text-dark fw-bold">CI/CD Integration</h4>
+                    <small class="text-muted">Automated Testing & Deployment Pipeline</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success px-3 py-2">Status: {{ cicd_data.status }}</span>
+                <span class="badge bg-primary rounded-circle p-2">A</span>
+                <span class="fw-semibold text-secondary">{{ user }}</span>
+            </div>
+        </div>
+
+        <!-- Workflow Banner & Pipeline Stages -->
+        <div class="card shadow-sm border-0 p-4 bg-white mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center bg-success-subtle border border-success-subtle rounded p-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-check-circle-fill text-success fs-4"></i>
+                    <div>
+                        <div class="fw-bold text-success-emphasis">GitHub Actions Workflow Completed Successfully!</div>
+                        <small class="text-success-emphasis">Your latest code changes have been tested and deployed.</small>
+                    </div>
+                </div>
+                <small class="text-muted">Triggered: Oct 28, 2026 - 05:20 PM</small>
+            </div>
+
+            <div class="row text-center align-items-center g-3 py-2">
+                <div class="col-md-2">
+                    <div class="stage-circle bg-light border text-dark">
+                        <i class="bi bi-git"></i>
+                        <span class="stage-badge"><i class="bi bi-check"></i></span>
+                    </div>
+                    <div class="fw-semibold small text-dark">Code Push</div>
+                    <small class="text-muted">5:18 PM</small>
+                </div>
+                <div class="col-md-1 text-muted fs-4"><i class="bi bi-arrow-right"></i></div>
+
+                <div class="col-md-2">
+                    <div class="stage-circle bg-primary-subtle border text-primary">
+                        <i class="bi bi-gear-fill"></i>
+                        <span class="stage-badge"><i class="bi bi-check"></i></span>
+                    </div>
+                    <div class="fw-semibold small text-dark">Build & Test</div>
+                    <small class="text-muted">5:19 PM</small>
+                </div>
+                <div class="col-md-1 text-muted fs-4"><i class="bi bi-arrow-right"></i></div>
+
+                <div class="col-md-2">
+                    <div class="stage-circle bg-info-subtle border text-info">
+                        <i class="bi bi-clipboard2-check-fill"></i>
+                        <span class="stage-badge"><i class="bi bi-check"></i></span>
+                    </div>
+                    <div class="fw-semibold small text-dark">Tests Passed</div>
+                    <small class="text-muted">5:20 PM</small>
+                </div>
+                <div class="col-md-1 text-muted fs-4"><i class="bi bi-arrow-right"></i></div>
+
+                <div class="col-md-2">
+                    <div class="stage-circle bg-success-subtle border text-success">
+                        <i class="bi bi-rocket-takeoff-fill"></i>
+                        <span class="stage-badge"><i class="bi bi-check"></i></span>
+                    </div>
+                    <div class="fw-semibold small text-dark">Deployment</div>
+                    <small class="text-muted">5:21 PM</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflow Details & Test Results -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 p-4 bg-white h-100">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-caret-right-fill text-primary"></i> Workflow Details</h5>
+                    <table class="table table-borderless small mb-3">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted fw-semibold" style="width: 140px;">Workflow Name</td>
+                                <td class="fw-semibold text-dark">: {{ cicd_data.workflow_name }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Run ID</td>
+                                <td>: <a href="#" class="text-primary fw-semibold text-decoration-none">{{ cicd_data.run_id }}</a></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Branch</td>
+                                <td>: <span class="badge bg-primary-subtle text-primary">main</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Commit</td>
+                                <td>: <a href="/github" class="text-primary fw-semibold text-decoration-none">a1f3e9d</a> <span class="text-dark">Fixed login validation error</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Duration</td>
+                                <td class="text-dark">: {{ cicd_data.duration }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Status</td>
+                                <td>: <span class="badge bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i> {{ cicd_data.status }}</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div>
+                        <a href="/github" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-github"></i> View on GitHub <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0 p-4 bg-white h-100">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-bar-chart-line-fill text-primary"></i> Test Results</h5>
+                    <div class="row align-items-center g-3">
+                        <div class="col-sm-5 text-center">
+                            <div class="pass-ring">
+                                <div class="fw-bold text-success fs-4">{{ cicd_data.tests_passed_percentage }}</div>
+                                <small class="text-muted fw-semibold">Tests Passed</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-7">
+                            <ul class="list-unstyled small mb-0">
+                                {% for test in cicd_data.test_results %}
+                                <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                    <span><i class="bi bi-check-circle-fill text-success me-2"></i>{{ test.test_name }}</span>
+                                    <span class="text-success fw-semibold">- {{ test.status }}</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="alert alert-success py-2 px-3 small mt-3 mb-0">
+                        <i class="bi bi-check-circle-fill me-1"></i> All tests passed successfully!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Issue Update -->
+        <div class="card shadow-sm border-0 p-4 bg-white">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-link-45deg text-primary"></i> Related Issue Update</h5>
+            <div class="row align-items-center g-3 bg-light p-3 rounded border">
+                <div class="col-md-4 d-flex align-items-center gap-3">
+                    <span class="badge bg-primary p-2"><i class="bi bi-bug-fill"></i></span>
+                    <div>
+                        <div class="fw-bold text-dark">BUG-101</div>
+                        <small class="text-muted">Login Page Error</small>
+                    </div>
+                </div>
+                <div class="col-md-4 small">
+                    <span class="text-muted">Status Updated:</span>
+                    <span class="badge bg-primary-subtle text-primary mx-1">In Progress</span>
+                    <span class="text-primary fw-semibold">→</span>
+                    <div class="text-muted">via CI/CD Workflow</div>
+                </div>
+                <div class="col-md-4 small text-md-end">
+                    <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Code fix deployed and issue moved to In Progress.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
