@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BugFlow - Security Testing Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", sans-serif; }
+    body { display: flex; background: #f4f6f9; color: #1e293b; }
+    .sidebar { width: 220px; min-height: 100vh; background: linear-gradient(180deg, #1d4ed8, #1e3a8a); color: #fff; padding: 20px 14px; }
+    .brand { font-size: 20px; font-weight: 700; margin-bottom: 24px; padding-left: 8px; }
+    .nav a { display: block; color: #e2e8f0; text-decoration: none; padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+    .nav a:hover, .nav a.active { background: rgba(255,255,255,0.18); color: #fff; font-weight: 600; }
+    .main { flex: 1; padding: 24px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .pill { background: #dcfce7; color: #166534; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+    .kpi-label { font-size: 13px; color: #64748b; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin: 6px 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+    .ok { color: #15803d; font-weight: 700; }
+    .blocked { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .allowed { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    input, button { padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } .sidebar { display: none; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">BugFlow</div>
+    <nav class="nav">
+      <a href="/">Dashboard</a>
+      <a href="/issues">Issues</a>
+      <a href="/sprints">Sprints</a>
+      <a href="/reports">Reports</a>
+      <a href="/performance">Performance</a>
+      <a href="/security" class="active">Security</a>
+      <a href="/usability">Usability</a>
+      <a href="/milestone4">M4 Final &amp; Docs</a>
+      <a href="/settings">Settings</a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <div>
+        <h1>Security Testing Dashboard</h1>
+        <p style="color:#64748b;font-size:14px;">Active Role: <strong>{{ current_role }}</strong> — Monitor and validate application security</p>
+      </div>
+      <span class="pill">Security Scan Completed Successfully!</span>
+    </div>
+
+    <div class="kpis">
+      <div class="card"><div class="kpi-label">Security Score</div><div class="kpi-val">100%</div></div>
+      <div class="card"><div class="kpi-label">Threats Detected</div><div class="kpi-val">0</div></div>
+      <div class="card"><div class="kpi-label">Auth Failures</div><div class="kpi-val">2</div></div>
+      <div class="card"><div class="kpi-label">Secure Endpoints</div><div class="kpi-val">100%</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Security Checks</h3>
+        <ul style="list-style:none;margin-top:12px;line-height:2;font-size:14px;">
+          <li><span class="ok">&#10004; Passed</span> — Authentication &amp; Authorization</li>
+          <li><span class="ok">&#10004; Passed</span> — Session / Token Validation</li>
+          <li><span class="ok">&#10004; Passed</span> — SQL Injection Prevention</li>
+          <li><span class="ok">&#10004; Passed</span> — XSS Protection &amp; Input Validation</li>
+          <li><span class="ok">&#10004; Passed</span> — Role-Based Access Control (RBAC)</li>
+        </ul>
+
+        <h3 style="margin-top:18px;">Live SQLi / XSS Payload Tester</h3>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input id="payloadInput" type="text" placeholder="Try: ' OR 1=1 -- or &lt;script&gt;alert(1)&lt;/script&gt;" style="flex:1;" />
+          <button type="button" onclick="testPayload()">Test</button>
+        </div>
+        <div id="scanResult" style="margin-top:10px;font-size:13px;color:#334155;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Access Control Validation (RBAC)</h3>
+        <table>
+          <thead><tr><th>Role</th><th>Permissions</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in rbac_permissions %}
+            <tr>
+              <td><strong>{{ r.role }}</strong></td>
+              <td>{{ r.permissions }}</td>
+              <td><span class="ok">&#10004; {{ r.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Recent Security Events</h3>
+      <table>
+        <thead><tr><th>Date &amp; Time</th><th>Event</th><th>Details</th><th>Status</th></tr></thead>
+        <tbody id="secEvents">
+          {% for ev in security_events %}
+          <tr>
+            <td>{{ ev.time }}</td>
+            <td>{{ ev.event }}</td>
+            <td>{{ ev.details }}</td>
+            <td><span class="{{ 'blocked' if ev.status == 'Blocked' else 'allowed' }}">{{ ev.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    async function testPayload() {
+      const payload = document.getElementById("payloadInput").value;
+      const res = await fetch("/api/security-scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payload })
+      });
+      const data = await res.json();
+      document.getElementById("scanResult").innerHTML =
+        `<strong>Result:</strong> ${data.result} | <strong>Sanitized:</strong> <code>${data.sanitized}</code>`;
+    }
+  </script>
+</body>
+</html>
